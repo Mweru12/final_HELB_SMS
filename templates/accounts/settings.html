@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-gear-fill me-2"></i> System Settings</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" id="settings-form">
+                        {% csrf_token %}
+                        
+                        <h5 class="text-primary mb-3 border-bottom pb-2 fw-bold">Display Preferences</h5>
+                        <div class="mb-4">
+                            <label class="form-label text-dark fw-bold">Theme Mode</label>
+                            {{ s_form.theme }}
+                             <div class="form-text mt-2 text-muted" id="theme-help-text">
+                                 Select "Dark Mode" for a layout that is easier on the eyes in low-light environments.
+                             </div>
+                        </div>
+
+                        <h5 class="text-primary mb-3 border-bottom pb-2 fw-bold">Notifications & Alerts</h5>
+                        <div class="form-check form-switch mb-4">
+                            {{ s_form.overspending_alerts }}
+                            <label class="form-check-label text-dark fw-bold ms-2" for="id_overspending_alerts">
+                                Enable Overspending Alerts
+                            </label>
+                            <div class="form-text mt-1 text-muted">
+                                If enabled, you will see a warning on your dashboard when your spending exceeds 80% of your budget.
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Select the form and target inputs
+        const settingsForm = document.getElementById('settings-form');
+        const themeSelect = document.querySelector('select[name="theme"]');
+        const alertsCheckbox = document.querySelector('input[name="overspending_alerts"]');
+
+        // Function to handle auto-submission
+        const autoSubmit = () => {
+            // Optional: Provide visual feedback like disabling the page or showing a spinner
+            // document.getElementById('loading-spinner').style.display = 'flex'; // This element doesn't exist in the provided HTML
+            settingsForm.submit();
+        };
+
+        const helpText = document.getElementById('theme-help-text');
+        
+        function updateHelpText() {
+            if (!themeSelect || !helpText) return;
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            const selectedValue = themeSelect.value;
+            
+            // Logic to update text based on current selection
+            if (selectedValue === 'dark') {
+                helpText.textContent = "Select 'Light Mode' for a layout with higher brightness and contrast.";
+            } else {
+                helpText.textContent = "Select 'Dark Mode' for a layout that is easier on the eyes in low-light environments.";
+            }
+        }
+
+        // Add event listeners
+        if (themeSelect) {
+            themeSelect.addEventListener('change', function() {
+                updateHelpText();
+                autoSubmit();
+            });
+            // Initial update on page load
+            updateHelpText();
+        }
+        if (alertsCheckbox) {
+            alertsCheckbox.addEventListener('change', autoSubmit);
+        }
+    });
+</script>
+{% endblock %}

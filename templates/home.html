@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Animated Gradient Background -->
+<style>
+    .hero-section {
+        background: var(--primary-accent);
+        color: white;
+        padding: 60px 40px;
+        border-radius: 2.5rem;
+        margin: 40px auto 60px;
+        max-width: 1000px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0, 33, 71, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+
+    .premium-card {
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid rgba(0,0,0,0.05);
+        border-radius: 1.5rem;
+        background: #ffffff;
+    }
+
+    .premium-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1) !important;
+        border-color: var(--primary-accent);
+    }
+    
+    body.dark-mode .premium-card {
+        background: var(--card-bg-dark);
+        border-color: var(--border-dark);
+    }
+
+    .btn-hero {
+        padding: 12px 30px;
+        font-weight: bold;
+        border-radius: 50px;
+        transition: all 0.3s;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-hero.btn-primary {
+        color: white !important;
+    }
+
+    .btn-hero:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    .btn-light.btn-hero:hover {
+        background-color: var(--primary-accent) !important;
+        color: white !important;
+        border-color: var(--primary-accent) !important;
+    }
+
+    .hero-section h1, .hero-section p {
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Hero card floating animation */
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-12px); }
+    }
+    .hero-section {
+        animation: float 6s ease-in-out infinite;
+    }
+    .hero-section:hover {
+        animation-play-state: paused;
+    }
+</style>
+
+<div class="container">
+    <!-- Hero Section -->
+    <div class="hero-section text-center">
+        <div class="container animate__animated animate__fadeIn">
+            <div class="mb-4">
+                <img src="{% static 'img/helb_logo.png' %}" alt="HELB Logo" style="height: 150px; width: 150px;" class="mb-3 logo-fix hero-logo-shadow">
+            </div>
+            <h1 class="display-2 fw-bold mb-4">HELB <span class="text-warning">System</span></h1>
+            <p class="lead mb-5 fs-4 opacity-75">Your intelligent partner for HELB loan management and budget_item tracking.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'accounts:login' %}" class="btn btn-light btn-hero text-primary shadow">Login Now</a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-hero shadow">Create Account</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Section -->
+    <div class="row align-items-center mb-5 gx-5">
+        <div class="col-md-6 mb-4 mb-md-0">
+            <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="HELB Management" class="img-fluid rounded-4 shadow-sm">
+        </div>
+        <div class="col-md-6">
+            <h2 class="fw-bold mb-4">Empower Your Academic Journey</h2>
+            <p class="text-muted fs-5 mb-4">
+                Managing your HELB loan shouldn't be a hurdle. Our system provides real-time insights into your spending, budget planning, and personalized recommendations to ensure you make the most of your financial aid.
+            </p>
+            <ul class="list-unstyled">
+                <li class="mb-3 fs-5"><i class="bi bi-check-circle-fill text-primary me-2"></i> Automated BudgetItem Categorization</li>
+                <li class="mb-3 fs-5"><i class="bi bi-check-circle-fill text-primary me-2"></i> Smart Budget Allocation</li>
+                <li class="mb-3 fs-5"><i class="bi bi-check-circle-fill text-primary me-2"></i> Priority-based Spending Insights</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Cards Section -->
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="card h-100 p-4 premium-card">
+                <div class="mb-3">
+                    <i class="bi bi-wallet2 fs-1 text-primary"></i>
+                </div>
+                <h4 class="fw-bold">Budget Planning</h4>
+                <p class="text-muted">Plan your semester budget_items with precision and avoid running out of funds prematurely.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 premium-card">
+                <div class="mb-3">
+                    <i class="bi bi-graph-up-arrow fs-1 text-primary"></i>
+                </div>
+                <h4 class="fw-bold">Smart Analytics</h4>
+                <p class="text-muted">See exactly where your money goes with intuitive charts and detailed budget_item reports.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 premium-card">
+                <div class="mb-3">
+                    <i class="bi bi-shield-lock-fill fs-1 text-primary"></i>
+                </div>
+                <h4 class="fw-bold">Secure Access</h4>
+                <p class="text-muted">Your financial data is encrypted and protected with modern authentication standards.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

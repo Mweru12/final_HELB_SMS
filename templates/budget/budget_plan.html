@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-wallet2"></i> Loan Setup &amp; Budget Plan</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Set up your HELB loan details and budget period to start tracking your finances effectively.</p>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="id_total_amount" class="form-label fw-bold text-dark">Total Loan Amount (KES)</label>
+                            <input type="number" step="0.01" name="total_amount"
+                                   class="form-control {% if form.total_amount.errors %}is-invalid{% endif %}"
+                                   id="id_total_amount" placeholder="e.g. 50000.00"
+                                   value="{{ form.total_amount.value|default_if_none:'' }}" required>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="id_academic_year" class="form-label fw-bold text-dark">Academic Year</label>
+                                <input type="text" name="academic_year"
+                                       class="form-control {% if form.academic_year.errors %}is-invalid{% endif %}"
+                                       id="id_academic_year" placeholder="e.g. 2024/2025"
+                                       value="{{ form.academic_year.value|default_if_none:'' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_semester" class="form-label fw-bold text-dark">Semester/Term</label>
+                                <select name="semester"
+                                        class="form-select {% if form.semester.errors %}is-invalid{% endif %}"
+                                        id="id_semester">
+                                    <option value="" {% if not form.semester.value %}selected{% endif %} disabled>Select Semester/Term</option>
+                                    {% for value, label in form.fields.semester.choices %}
+                                        {% if value %}
+                                            <option value="{{ value }}" {% if form.semester.value == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="id_start_date" class="form-label fw-bold text-dark">Start Date</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white"><i class="bi bi-calendar3"></i></span>
+                                    <input type="date" name="start_date"
+                                           class="form-control {% if form.start_date.errors %}is-invalid{% endif %}"
+                                           id="id_start_date"
+                                           value="{{ form.start_date.value|date:'Y-m-d' }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_end_date" class="form-label fw-bold text-dark">End Date</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white"><i class="bi bi-calendar3"></i></span>
+                                    <input type="date" name="end_date"
+                                           class="form-control {% if form.end_date.errors %}is-invalid{% endif %}"
+                                           id="id_end_date"
+                                           value="{{ form.end_date.value|date:'Y-m-d' }}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-save"></i> Save Budget Plan
+                            </button>
+                            <a href="{% url 'dashboard:index' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+

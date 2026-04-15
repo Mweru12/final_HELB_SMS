@@ -1,0 +1,408 @@
+{% extends 'base.html' %}
+{% block content %}
+<!-- Toast Container -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+  <div id="exportToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body">
+        <i class="bi bi-check-circle me-2"></i> <span id="toastMessage">Your report has been downloaded successfully.</span>
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h2 class="h3 mb-0 text-gray-800 d-inline-block">Analytics</h2>
+        {% if comparison_trend %}
+        <div class="ms-2 d-inline-block align-top">
+            <span class="badge rounded-pill {% if comparison_trend.direction == 'up' %}bg-light text-danger{% else %}bg-light text-success{% endif %} border">
+                <i class="bi bi-caret-{% if comparison_trend.direction == 'up' %}up-fill{% else %}down-fill{% endif %}"></i>
+                {{ comparison_trend.percent|floatformat:1 }}%
+            </span>
+            <span class="text-muted small ms-1">{{ comparison_trend.label }}</span>
+        </div>
+        {% endif %}
+    </div>
+    {% if total_expenses > 0 %}
+    <div class="dropdown">
+        <button class="btn btn-primary btn-sm dropdown-toggle shadow-sm fw-bold" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-download me-1"></i> Export Reports
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="exportDropdown">
+            <li>
+                <a class="dropdown-item" href="{% url 'budget_items:export_csv' %}?time_range={{ time_range }}&category={{ cat_filter }}" onclick="showExportToast('Filtered Report')">
+                    <i class="bi bi-funnel me-2 text-success"></i> Export Filtered (CSV)
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item" href="{% url 'budget_items:export_csv' %}" onclick="showExportToast('Full Report')">
+                    <i class="bi bi-file-earmark-spreadsheet me-2 text-primary"></i> Export Full Report (CSV)
+                </a>
+            </li>
+            <li>
+                <button class="dropdown-item" onclick="window.print(); showExportToast('PDF Report')">
+                    <i class="bi bi-file-earmark-pdf me-2 text-danger"></i> Export as PDF
+                </button>
+            </li>
+        </ul>
+    </div>
+    {% endif %}
+</div>
+
+{% if total_expenses > 0 %}
+
+<!-- ════════════════ FILTER BAR ════════════════ -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body py-2">
+        <form method="get" class="row g-3 align-items-center" id="filterForm">
+            <!-- Time range -->
+            <div class="col-12 col-sm-auto">
+                <label class="form-label small fw-bold mb-1">Time Range</label>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Time range filter">
+                    {% for val, label in filter_choices.items %}
+                    <a href="?time_range={{ val }}&category={{ cat_filter }}"
+                       onclick="showLoading()"
+                       class="btn {% if time_range == val %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        {{ label }}
+                    </a>
+                    {% endfor %}
+                    <a href="?time_range=all&category={{ cat_filter }}"
+                       onclick="showLoading()"
+                       class="btn {% if time_range == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        All Time
+                    </a>
+                </div>
+            </div>
+            <!-- Category filter -->
+            <div class="col-12 col-sm-auto">
+                <label class="form-label small fw-bold mb-1">Category</label>
+                <select class="form-select form-select-sm" id="categorySelect"
+                        onchange="showLoading(); window.location='?time_range={{ time_range }}&category='+this.value">
+                    <option value="all" {% if cat_filter == 'all' %}selected{% endif %}>All Categories</option>
+                    {% for cat in all_categories %}
+                    <option value="{{ cat }}" {% if cat_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+
+    <!-- ════════════════ PIE CHART: Category Breakdown ════════════════ -->
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title fw-bold mb-0">
+                    <i class="bi bi-pie-chart text-success me-2"></i>Category Breakdown
+                </h5>
+                <p class="text-muted small mt-1">Spending share by category</p>
+
+                <div style="position:relative; height:320px; width:100%;">
+                    <canvas id="pieChart"></canvas>
+                </div>
+
+                <!-- Pie AI insight -->
+                {% if pie_insight %}
+                <div class="mt-3 pt-3 border-top">
+                    <h6 class="fw-bold text-dark mb-2">
+                        <i class="bi bi-lightbulb text-warning me-2"></i>Category Insight
+                    </h6>
+                    <div class="p-3 bg-light rounded shadow-sm border-start border-success border-4">
+                        <p class="small mb-0">{{ pie_insight|safe }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════════════ BAR CHART: Priority Levels ════════════════ -->
+    <div class="col-lg-7 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title fw-bold mb-0">
+                    <i class="bi bi-bar-chart-fill text-primary me-2"></i>Budget Allocation by Priority
+                </h5>
+                <p class="text-muted small mt-1">Total KES grouped by AI-assigned priority level</p>
+
+                <div style="position:relative; height:320px; width:100%;">
+                    <canvas id="barChart"></canvas>
+                </div>
+
+                <!-- Bar AI insight -->
+                {% if bar_insight %}
+                <div class="mt-3 pt-3 border-top">
+                    <h6 class="fw-bold text-dark mb-2">
+                        <i class="bi bi-lightbulb text-warning me-2"></i>Priority Insight
+                    </h6>
+                    <div class="p-3 bg-light rounded shadow-sm border-start border-primary border-4">
+                        <p class="small mb-0">{{ bar_insight|safe }}</p>
+                    </div>
+                </div>
+                {% elif not bar_insight %}
+                <div class="mt-3 pt-3 border-top">
+                    <div class="p-3 bg-light rounded shadow-sm border-start border-warning border-4">
+                        <p class="small mb-0 text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            No prioritised budget_items yet. Visit the
+                            <a href="{% url 'dashboard:recommendations' %}">Recommendations</a>
+                            page to let AI prioritise your budget_items.
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div><!-- /.row -->
+
+<!-- ════════════════ CHART.JS ════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<script>
+    Chart.register(ChartDataLabels);
+    
+    // Detect dark mode
+    const isDarkMode = document.body.classList.contains('dark-mode');
+    
+    Chart.defaults.font.family = "'Inter', 'Segoe UI', sans-serif";
+    Chart.defaults.color = isDarkMode ? '#e0e0e0' : '#6e707e';
+
+    const currencyFormatter = new Intl.NumberFormat('en-KE', {
+        style: 'currency', currency: 'KES', minimumFractionDigits: 0
+    });
+
+    // ── PIE CHART ──────────────────────────────────────────────────
+    const PIE_LABELS = {{ pie_labels|safe }};
+    const PIE_DATA   = {{ pie_data|safe }};
+    const PIE_TOTAL  = PIE_DATA.reduce((a, b) => a + b, 0);
+
+    const pieColors = [
+        '#4e73df', // Primary Blue
+        '#10b981', // Emerald Green
+        '#06b6d4', // Cyan
+        '#f59e0b', // Amber
+        '#f43f5e', // Rose
+        '#8b5cf6', // Violet
+        '#6366f1', // Indigo
+        '#ec4899', // Pink
+        '#f97316', // Orange
+        '#22c55e'  // Green
+    ];
+
+    const ctxPie = document.getElementById('pieChart').getContext('2d');
+    new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+            labels: PIE_LABELS,
+            datasets: [{
+                data: PIE_DATA,
+                backgroundColor: pieColors.slice(0, PIE_LABELS.length),
+                hoverOffset: 8,
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: { padding: 16, boxWidth: 14, font: { size: 12 } }
+                },
+                datalabels: {
+                    formatter: (value, ctx) => {
+                        const pct = PIE_TOTAL > 0 ? ((value / PIE_TOTAL) * 100).toFixed(1) + '%' : '';
+                        return pct;
+                    },
+                    color: '#fff',
+                    font: { weight: '600', size: 11 },
+                    display: ctx => (ctx.dataset.data[ctx.dataIndex] / PIE_TOTAL) > 0.04,
+                    textShadowColor: 'rgba(0, 0, 0, 0.5)',
+                    textShadowBlur: 4
+                },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            const pct = PIE_TOTAL > 0 ? ((ctx.raw / PIE_TOTAL) * 100).toFixed(1) : 0;
+                            return ` ${ctx.label}: ${currencyFormatter.format(ctx.raw)} (${pct}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // ── BAR CHART ──────────────────────────────────────────────────
+    const BAR_LABELS = {{ bar_labels|safe }};
+    const BAR_DATA   = {{ bar_data|safe }};
+    const BAR_TOTAL  = BAR_DATA.reduce((a, b) => a + b, 0);
+    const PRIORITY_CATS = {{ priority_categories|safe }};
+
+    const barColors = {
+        'Essential': '#1cc88a',
+        'Important': '#4e73df',
+        'Optional':  '#f6c23e'
+    };
+
+    const ctxBar = document.getElementById('barChart').getContext('2d');
+    new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: BAR_LABELS,
+            datasets: [{
+                label: 'KES Amount',
+                data: BAR_DATA,
+                backgroundColor: BAR_LABELS.map(l => barColors[l] || '#858796'),
+                hoverBackgroundColor: BAR_LABELS.map(l => (barColors[l] || '#858796')),
+                borderRadius: 10,
+                borderSkipped: false,
+                barThickness: 45
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            scales: {
+                x: { 
+                    grid: { display: false },
+                    ticks: { color: isDarkMode ? '#e0e0e0' : '#6e707e' }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { 
+                        callback: v => 'KES ' + v.toLocaleString(),
+                        color: isDarkMode ? '#e0e0e0' : '#6e707e'
+                    },
+                    grid: { 
+                        color: isDarkMode ? 'rgba(255, 255, 255, 0.08)' : 'rgb(234, 236, 244)',
+                        drawBorder: false
+                    }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                datalabels: {
+                    anchor: 'end',
+                    align: 'top',
+                    offset: 4,
+                    formatter: v => v > 0 ? currencyFormatter.format(v) : '',
+                    color: isDarkMode ? '#e0e0e0' : '#5a5c69',
+                    font: { weight: '600', size: 11 },
+                    clamp: true
+                },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            const pct = BAR_TOTAL > 0 ? ((ctx.raw / BAR_TOTAL) * 100).toFixed(1) : 0;
+                            return ` ${ctx.label}: ${currencyFormatter.format(ctx.raw)} (${pct}%)`;
+                        },
+                        afterLabel: ctx => {
+                            const cats = PRIORITY_CATS[ctx.label] || [];
+                            if (cats.length > 0) {
+                                return `Categories: ${cats.join(', ')}`;
+                            }
+                            return '';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Toast control
+    function showExportToast(reportType) {
+        const toastEl = document.getElementById('exportToast');
+        const messageEl = document.getElementById('toastMessage');
+        const toast = new bootstrap.Toast(toastEl);
+        
+        messageEl.textContent = `${reportType} has been downloaded successfully.`;
+        toast.show();
+    }
+</script>
+
+<!-- ════════════════ PRINT HEADER (Hidden by default) ════════════════ -->
+<div id="print-header" class="d-none d-print-block mb-4 pb-3 border-bottom">
+    <div class="row align-items-center">
+        <div class="col-8">
+            <h1 class="h2 fw-bold text-dark mb-1">HELB Smart Management</h1>
+            <p class="text-muted mb-0">Personalized Financial Analysis Report</p>
+        </div>
+        <div class="col-4 text-end">
+            <p class="small mb-0 fw-bold">User: {{ request.user.username }}</p>
+            <p class="small mb-0 text-muted">Date: {% now "F d, Y" %}</p>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- Empty State -->
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 text-center">
+        <h3 class="fw-bold text-dark mb-3">No analytics data yet</h3>
+        <p class="text-muted mb-4 fs-5">Track your budget_items to see trends and get smart spending insights.</p>
+        <a href="{% url 'budget_items:list' %}" class="btn btn-primary btn-lg px-5 py-3 fw-bold shadow rounded-pill">
+            <i class="bi bi-plus-lg me-2"></i> Add Your First BudgetItem
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    @media print {
+        /* Reset background and text for paper */
+        body, .card, .card-body, .btn, .dropdown-menu {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            box-shadow: none !important;
+        }
+        
+        /* Hide everything irrelevant */
+        nav, .navbar, #sidebar, #accordionSidebar, .footer,
+        .dropdown, #filterForm, .btn, .btn-group, .position-fixed,
+        .card-header .btn, .card-title i {
+            display: none !important;
+        }
+
+        /* Layout adjustments */
+        .container-fluid { padding: 0 !important; }
+        .row { display: block !important; }
+        .col-lg-5, .col-lg-7 { 
+            width: 100% !important; 
+            max-width: 100% !important; 
+            flex: 0 0 100% !important;
+            margin-bottom: 2rem !important;
+            page-break-inside: avoid;
+        }
+        
+        .card { 
+            border: 1px solid #dee2e6 !important; 
+            margin-bottom: 20px !important;
+        }
+        
+        canvas { 
+            max-width: 100% !important; 
+            height: auto !important; 
+        }
+
+        /* Force Inter font to be black for contrast */
+        h1, h2, h3, h4, h5, h6, b, strong, p, span, td, th {
+            color: #000000 !important;
+        }
+        
+        .text-muted { color: #6c757d !important; }
+        .border-top { border-top: 1px solid #dee2e6 !important; }
+        .bg-light { background-color: #f8f9fa !important; border: 1px solid #ddd !important; }
+
+        /* Ensureinsights wrap correctly */
+        .pie-insight, .bar-insight {
+            background-color: #f8f9fa !important;
+            border-left: 4px solid #333 !important;
+            padding: 15px !important;
+        }
+    }
+</style>
+{% endblock %}

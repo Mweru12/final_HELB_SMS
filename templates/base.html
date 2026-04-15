@@ -1,0 +1,322 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HELB SMS</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+  <!-- Animation Library -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+</head>
+
+<body class="{% if user.is_authenticated and user.profile.theme == 'dark' %}dark-mode{% endif %}">
+  <!-- Loading Spinner -->
+  <div id="loading-spinner">
+    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <div class="d-flex">
+    <!-- Sidebar (desktop view) -->
+    {% if user.is_authenticated and request.resolver_match.url_name not in 'home,login,register' %}
+    <div class="bg-light border-end d-none d-md-block sticky-top sidebar-no-scrollbar" style="width: 250px; height: 100vh; overflow-y: auto;">
+      <div class="p-3">
+        <a href="{% url 'dashboard:index' %}" class="d-flex align-items-center text-decoration-none text-dark mb-4">
+          <img src="{% static 'img/helb_logo.png' %}" alt="HELB Logo" style="height: 35px;" class="me-2 logo-fix">
+          <h5 class="mb-0 fw-bold" style="font-size: 1.1rem; color: var(--primary-accent);">HELB System</h5>
+        </a>
+
+        <ul class="nav flex-column mb-3 num-sidebar-link">
+          <li class="nav-item">
+            <a href="{% url 'dashboard:index' %}"
+              class="nav-link {% if request.path == '/dashboard/' %}active fw-bold text-primary{% endif %}">
+              <i class="bi bi-speedometer2"></i> Overview
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'budget_items:list' %}"
+              class="nav-link {% if '/budget_items/list/' in request.path or '/budget/add/' in request.path or '/edit/' in request.path %}active fw-bold text-primary{% endif %}">
+              <i class="bi bi-list-check"></i> Budget Items
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'dashboard:analytics' %}"
+              class="nav-link {% if request.path == '/dashboard/analytics/' %}active fw-bold text-primary{% endif %}">
+              <i class="bi bi-pie-chart"></i> Analytics
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'dashboard:recommendations' %}"
+              class="nav-link d-flex align-items-center {% if request.path == '/dashboard/recommendations/' %}active fw-bold text-primary{% endif %}">
+              <i class="bi bi-lightbulb me-2"></i> Recommendations
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'accounts:settings' %}"
+              class="nav-link {% if request.path == '/accounts/settings/' %}active fw-bold text-primary{% endif %}">
+              <i class="bi bi-gear"></i> Settings
+            </a>
+          </li>
+        </ul>
+
+
+      </div>
+    </div>
+    {% endif %}
+
+
+
+    <!-- Offcanvas Sidebar (mobile view) -->
+    {% if user.is_authenticated and request.resolver_match.url_name not in 'home,login,register' %}
+    <div class="offcanvas offcanvas-start bg-light border-end" tabindex="-1" id="sidebar">
+      <div class="offcanvas-header">
+        <img src="{% static 'img/helb_logo.png' %}" alt="HELB Logo" style="height: 30px;" class="me-2 logo-fix">
+        <h5 class="offcanvas-title fw-bold mb-0" style="color: var(--primary-accent);">HELB System</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+      </div>
+      <div class="offcanvas-body">
+        <ul class="nav flex-column mb-3 num-sidebar-link">
+          <li class="nav-item"><a href="{% url 'dashboard:index' %}" class="nav-link shadow-none {% if request.path == '/dashboard/' %}active fw-bold text-primary{% endif %}"><i class="bi bi-speedometer2 me-2"></i> Overview</a></li>
+          <li class="nav-item"><a href="{% url 'budget_items:list' %}" class="nav-link {% if '/budget_items/list/' in request.path %}active fw-bold text-primary{% endif %}"><i class="bi bi-list-check me-2"></i> Budget Items</a></li>
+          <li class="nav-item"><a href="{% url 'dashboard:analytics' %}" class="nav-link shadow-none {% if request.path == '/dashboard/analytics/' %}active fw-bold text-primary{% endif %}"><i class="bi bi-pie-chart me-2"></i> Analytics</a></li>
+          <li class="nav-item"><a href="{% url 'dashboard:recommendations' %}" class="nav-link shadow-none {% if request.path == '/dashboard/recommendations/' %}active fw-bold text-primary{% endif %}"><i class="bi bi-lightbulb me-2"></i> Recommendations</a></li>
+          <li class="nav-item"><a href="{% url 'accounts:settings' %}" class="nav-link {% if request.path == '/accounts/settings/' %}active fw-bold text-primary{% endif %}"><i class="bi bi-gear me-2"></i> Settings</a></li>
+        </ul>
+
+
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Main Content Wrapper -->
+    <div class="d-flex flex-column w-100 min-vh-100">
+
+      <!-- Top Navbar -->
+      <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom px-3 py-2 shadow-sm sticky-top">
+        <div class="container-fluid">
+          <!-- Sidebar Toggle (Mobile) -->
+          {% if user.is_authenticated and request.resolver_match.url_name not in 'home,login,register' %}
+          <button class="btn btn-primary d-md-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
+            <i class="bi bi-list"></i>
+          </button>
+          {% endif %}
+
+          <!-- Branding Text -->
+          <a class="navbar-brand fw-bold text-primary d-flex align-items-center ms-1 {% if user.is_authenticated and request.resolver_match.url_name not in 'home,login,register' %}d-md-none{% endif %}" href="{% if user.is_authenticated %}{% url 'dashboard:index' %}{% else %}/{% endif %}">
+            <img src="{% static 'img/helb_logo.png' %}" alt="HELB Logo" style="height: 40px;" class="me-2 logo-fix">
+            <span>HELB System</span>
+          </a>
+
+          <div class="ms-auto d-flex align-items-center">
+            {% if user.is_authenticated and request.resolver_match.url_name not in 'home,login,register' %}
+            <div class="dropdown">
+              <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark"
+                id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2"
+                  style="width: 35px; height: 35px; overflow: hidden;">
+                  {% if user.is_authenticated and user.profile.image and user.profile.image.url %}
+                    <img src="{{ user.profile.image.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                  {% else %}
+                    <img src="{% static 'img/photo.png' %}" style="width: 100%; height: 100%; object-fit: cover;" alt="Profile Photo">
+                  {% endif %}
+                </div>
+                <span class="d-none d-md-inline fw-bold me-1">{{ user.get_full_name|default:user.username|title }}</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="profileDropdown">
+                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>
+                    Profile</a></li>
+                <li><a class="dropdown-item" href="{% url 'accounts:settings' %}"><i class="bi bi-gear me-2"></i>
+                    Settings</a></li>
+                <li>
+                  <hr class="dropdown-divider">
+                </li>
+                <li>
+                  <form action="{% url 'accounts:logout' %}" method="post" class="d-inline w-100">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item text-danger w-100 text-start"><i
+                        class="bi bi-box-arrow-right me-2"></i> Logout</button>
+                  </form>
+                </li>
+              </ul>
+            </div>
+            {% else %}
+            <div class="d-flex gap-2">
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary fw-bold">Login</a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary fw-bold shadow-sm">Register</a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </nav>
+
+      <!-- Page Content -->
+      <main class="flex-grow-1 p-4 bg-light">
+        <!-- Messages Section -->
+        <div class="container">
+          {% if messages %}
+              {% for message in messages %}
+                  <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm animate__animated animate__fadeInDown" role="alert">
+                      {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill me-2"></i>
+                      {% elif message.tags == 'info' %}<i class="bi bi-info-circle-fill me-2"></i>
+                      {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill me-2"></i>
+                      {% elif message.tags == 'error' %}<i class="bi bi-exclamation-octagon-fill me-2"></i>
+                      {% endif %}
+                      {{ message }}
+                      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  </div>
+              {% endfor %}
+          {% endif %}
+        </div>
+
+        {% block content %}
+        {% endblock %}
+      </main>
+
+      <!-- Footer -->
+      <footer class="bg-white text-center py-3 border-top mt-auto">
+        <div class="container">
+          <p class="text-muted small mb-0">&copy; {% now "Y" %} HELB Smart Management System. All rights reserved.</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function showLoading() {
+        document.getElementById('loading-spinner').style.display = 'flex';
+    }
+
+    // Show spinner on form submission
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function() {
+            showLoading();
+        });
+    });
+
+    // Optional: Hide spinner after page load (if shown by mistake)
+    window.addEventListener('load', function() {
+        document.getElementById('loading-spinner').style.display = 'none';
+    });
+
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(function() {
+        let alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            let bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+  </script>
+  <!-- Verify Email Modal -->
+  {% if show_verify_modal %}
+  <div class="modal fade" id="verifyEmailModal" tabindex="-1" aria-labelledby="verifyEmailModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom-0 pt-4 pb-0">
+            <h5 class="modal-title d-none" id="verifyEmailModalLabel">Security Verification</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center px-5 pb-5">
+            <i class="bi bi-envelope-check text-success display-1 mb-3"></i>
+            <h3 class="fw-bold mb-3">Check Your Email</h3>
+            <p class="text-muted mb-4">For security purposes, we've sent a verification link to <strong class="text-dark">{{ verify_email }}</strong>. Please check your inbox and click "Yes, it's me" to securely access your account.</p>
+            <div class="alert alert-info py-2 small mb-4 text-start">
+                <i class="bi bi-info-circle me-1"></i> If you don't see the email, please check your spam folder.
+            </div>
+            
+            <div id="resend-wrapper" class="text-center">
+                <button type="button" id="resend-btn" class="btn btn-link btn-sm text-decoration-none" onclick="resendEmail()">
+                    Didn't get the email? <span class="fw-bold">Resend Link</span>
+                </button>
+                <div id="resend-timer" class="text-muted small d-none">You can resend again in <span id="timer-sec">30</span>s</div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+      function resendEmail() {
+          const btn = document.getElementById('resend-btn');
+          const wrapper = document.getElementById('resend-timer');
+          const secSpan = document.getElementById('timer-sec');
+          
+          btn.classList.add('disabled');
+          btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Sending...';
+          
+          fetch("{% url 'accounts:resend_verification' %}")
+              .then(response => response.json())
+              .then(data => {
+                  if (data.success) {
+                      btn.innerHTML = '<i class="bi bi-check2-circle text-success"></i> Sent Successfully!';
+                      setTimeout(() => {
+                          btn.classList.add('d-none');
+                          wrapper.classList.remove('d-none');
+                          let timeLeft = 30;
+                          const timer = setInterval(() => {
+                              timeLeft--;
+                              secSpan.innerText = timeLeft;
+                              if (timeLeft <= 0) {
+                                  clearInterval(timer);
+                                  wrapper.classList.add('d-none');
+                                  btn.classList.remove('d-none', 'disabled');
+                                  btn.innerHTML = 'Didn\'t get the email? <span class="fw-bold">Resend Link</span>';
+                              }
+                          }, 1000);
+                      }, 2000);
+                  } else {
+                      btn.innerHTML = 'Error. Try again';
+                      btn.classList.remove('disabled');
+                  }
+              });
+      }
+
+      document.addEventListener("DOMContentLoaded", function() {
+          var modalEl = document.getElementById('verifyEmailModal');
+          if (modalEl) {
+              var verifyModal = new bootstrap.Modal(modalEl);
+              verifyModal.show();
+              
+              // Poll the server every 3 seconds to check if auth has been confirmed on the phone.
+              // When 'ready' is true, we navigate to /complete-auth/ for a FULL PAGE load.
+              // This is critical: login() inside an AJAX response can't reliably set session
+              // cookies — but a full page navigation ensures the Set-Cookie header works.
+              setInterval(function() {
+                  if (!document.hidden) { // Only poll when tab is active to save resources
+                      fetch("{% url 'accounts:check_auth' %}", { credentials: 'same-origin' })
+                          .then(response => response.json())
+                          .then(data => {
+                              if (data.authenticated) {
+                                  // Already logged in (e.g. returning user)
+                                  window.location.href = "{% url 'dashboard:index' %}";
+                              } else if (data.ready) {
+                                  // Phone has approved — do a FULL page navigation to complete login
+                                  window.location.href = "{% url 'accounts:complete_auth' %}";
+                              } else if (data.blocked) {
+                                  window.location.href = "{% url 'accounts:login' %}";
+                              }
+                          })
+                          .catch(err => console.error("Auth poll error:", err));
+                  }
+              }, 3000);
+          }
+      });
+  </script>
+  {% endif %}
+
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

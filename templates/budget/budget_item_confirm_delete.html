@@ -1,0 +1,7 @@
+<h2>Delete Budget Item</h2>
+<p>Are you sure you want to delete this budget item: {{ budget_item.description }} ({{ budget_item.amount }})?</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger">Yes, delete</button>
+  <a href="{% url 'budget_items:list' %}" class="btn btn-secondary">Cancel</a>
+</form>

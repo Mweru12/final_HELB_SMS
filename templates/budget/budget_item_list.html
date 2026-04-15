@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-3 mb-4 align-items-center">
+  <div class="col-12 col-md-6">
+    <h2 class="mb-1"><i class="bi bi-list-check"></i> My Budget Items</h2>
+    <p class="text-muted mb-0">Plan and manage your HELB loan allocation.</p>
+  </div>
+  <div class="col-12 col-md-6 text-md-end">
+    <button type="button" class="btn btn-primary btn-lg shadow-sm px-4 fw-bold w-100 w-md-auto" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+      <i class="bi bi-plus-lg me-1"></i> Add Budget Item
+    </button>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  {% if budget_items %}
+  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+    <h6 class="mb-0 fw-bold text-primary">Budget Items</h6>
+    <div class="dropdown">
+      <button type="button" class="btn btn-sm btn-primary dropdown-toggle fw-bold shadow-sm" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i> Export
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+        <li><a class="dropdown-item" href="{% url 'budget_items:export_csv' %}"><i class="bi bi-file-earmark-spreadsheet me-2 text-success"></i> CSV</a></li>
+        <li><button class="dropdown-item" onclick="window.print()"><i class="bi bi-printer me-2 text-primary"></i> Print / PDF</button></li>
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+  <div class="card-body">
+    {% if budget_items %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Amount (KES)</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for budget_item in budget_items %}
+          <tr class="border-bottom border-light" style="--bs-border-opacity: .05;">
+            <td class="text-nowrap">{{ budget_item.date|date:"M d, Y" }}</td>
+            <td>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3">{{ budget_item.category_name }}</span>
+            </td>
+            <td class="text-break">{{ budget_item.description|default:"—" }}</td>
+            <td class="fw-bold text-dark-emphasis">KES {{ budget_item.amount|floatformat:2 }}</td>
+            <td class="text-nowrap">
+              <a href="{% url 'budget_items:edit' budget_item.id %}" class="btn btn-sm btn-outline-primary border-0 me-1" title="Edit">
+                <i class="bi bi-pencil-square"></i>
+              </a>
+              <form action="{% url 'budget_items:delete' budget_item.id %}" method="post" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger border-0" onclick="return confirm('Are you sure you want to delete?')" title="Delete">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- Pagination Controls -->
+    {% if budget_items.has_other_pages %}
+    <nav aria-label="Budget items page navigation" class="mt-4">
+      <ul class="pagination justify-content-center">
+        {% if budget_items.has_previous %}
+          <li class="page-item">
+            <a class="page-link shadow-sm" href="?page={{ budget_items.previous_page_number }}" aria-label="Previous">
+              <span aria-hidden="true">&laquo; Previous</span>
+            </a>
+          </li>
+        {% else %}
+          <li class="page-item disabled">
+            <span class="page-link shadow-sm text-muted">&laquo; Previous</span>
+          </li>
+        {% endif %}
+        
+        {% for i in budget_items.paginator.page_range %}
+          {% if budget_items.number == i %}
+            <li class="page-item active" aria-current="page">
+              <span class="page-link shadow-sm">{{ i }}</span>
+            </li>
+          {% else %}
+            <li class="page-item">
+              <a class="page-link shadow-sm" href="?page={{ i }}">{{ i }}</a>
+            </li>
+          {% endif %}
+        {% endfor %}
+        
+        {% if budget_items.has_next %}
+          <li class="page-item">
+            <a class="page-link shadow-sm" href="?page={{ budget_items.next_page_number }}" aria-label="Next">
+              <span aria-hidden="true">Next &raquo;</span>
+            </a>
+          </li>
+        {% else %}
+          <li class="page-item disabled">
+            <span class="page-link shadow-sm text-muted">Next &raquo;</span>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+    
+    {% else %}
+    <div class="text-center py-5">
+      <div class="mb-4">
+        <i class="bi bi-robot text-primary" style="font-size: 4rem; opacity: 0.8;"></i>
+      </div>
+      <h4 class="fw-bold">Start Planning Your Budget</h4>
+      <p class="text-muted mb-4">Add your first planned item. Our AI will automatically prioritize it and provide
+        <a href="{% url 'dashboard:recommendations' %}" class="fw-bold text-decoration-none">personalized recommendations</a>.</p>
+      <button type="button" class="btn btn-primary btn-lg px-4 fw-bold shadow-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+        <i class="bi bi-plus-lg me-1"></i> Add Your First Budget Item
+      </button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Add BudgetItem Modal -->
+<div class="modal fade" id="addExpenseModal" tabindex="-1" aria-labelledby="addExpenseModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="addExpenseModalLabel">Add New Budget Item</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{% url 'budget_items:add' %}" method="post">
+        <div class="modal-body">
+          {% csrf_token %}
+          <!-- Render fields manually for better layout -->
+          <div class="mb-3">
+            <label for="id_category" class="form-label">Category</label>
+            {{ add_form.category }}
+            <!-- Add class form-select to the category widget via JS or simply assume it renders nicely, or customize widget in form init -->
+          </div>
+          <div class="mb-3">
+            <label for="id_description" class="form-label">Description</label>
+            <input type="text" name="description" class="form-control" id="id_description" placeholder="Description (Optional)">
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="id_amount" class="form-label">Amount</label>
+              <input type="number" step="0.01" name="amount" class="form-control" required id="id_amount">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="id_date" class="form-label">Date</label>
+              <input type="date" name="date" class="form-control" required id="id_date" value="{% now 'Y-m-d' %}">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Save Budget Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Ensure form fields have bootstrap classes
+  document.addEventListener('DOMContentLoaded', function () {
+    const modalBody = document.querySelector('#addExpenseModal .modal-body');
+    if(modalBody) {
+      const inputs = modalBody.querySelectorAll('input, select, textarea');
+      inputs.forEach(input => {
+        if (!input.classList.contains('form-control') && !input.classList.contains('form-select')) {
+          if (input.tagName === 'SELECT') {
+            input.classList.add('form-select');
+          } else if (input.type !== 'checkbox' && input.type !== 'radio') {
+            input.classList.add('form-control');
+          }
+        }
+      });
+    }
+
+    // Handle AJAX submission
+    const form = document.querySelector('#addExpenseModal form');
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const btn = form.querySelector('button[type="submit"]');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
+        btn.disabled = true;
+
+        // Clear old alerts and hints
+        form.querySelectorAll('.alert-danger').forEach(el => el.remove());
+        form.querySelectorAll('.text-danger.small').forEach(el => el.remove());
+
+        const formData = new FormData(form);
+        fetch(form.action, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            window.location.reload();
+          } else {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            
+            // Hide global spinner that may have been triggered by base.html
+            const globalSpinner = document.getElementById('loading-spinner');
+            if (globalSpinner) globalSpinner.style.display = 'none';
+            
+            // Gather all errors into a popup message
+            let errorMessages = [];
+            
+            if (data.non_field_errors && data.non_field_errors.length > 0) {
+              errorMessages.push("Budget Alert: " + data.non_field_errors[0]);
+            }
+            
+            if (data.errors) {
+              for (const field in data.errors) {
+                const fieldName = field.charAt(0).toUpperCase() + field.slice(1);
+                errorMessages.push(`${fieldName}: ${data.errors[field][0]}`);
+              }
+            }
+            
+            if (errorMessages.length > 0) {
+              setTimeout(() => {
+                alert("Could not save the budget item:\n\n" + errorMessages.join("\n\n"));
+              }, 10);
+            }
+          }
+        })
+        .catch(err => {
+          console.error('Submission error:', err);
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+          const globalSpinner = document.getElementById('loading-spinner');
+          if (globalSpinner) globalSpinner.style.display = 'none';
+          alert('An error occurred while saving. Please try again.');
+        });
+      });
+    }
+  });
+</script>
+{% endblock %}

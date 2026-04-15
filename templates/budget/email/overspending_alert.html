@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Budget Alert: Threshold Reached</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f8f9fa; padding: 20px;">
+    <div style="background-color: white; max-width: 600px; margin: 0 auto; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 6px solid {% if threshold == 100 %}#dc3545{% else %}#ffc107{% endif %};">
+        <div style="text-align: center; margin-bottom: 25px;">
+            <!-- Icon Circle -->
+            <div style="background-color: {% if threshold == 100 %}#f8d7da{% else %}#fff3cd{% endif %}; width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 15px auto; line-height: 85px; text-align: center;">
+                <span style="font-size: 40px; vertical-align: middle;">⚠️</span>
+            </div>
+            <h2 style="color: #333; margin: 0;">Budget Alert: {{ threshold }}% Reached</h2>
+        </div>
+        
+        <p>Hi {{ user.first_name|default:user.username }},</p>
+        
+        <p>This is an automated alert from <strong>HELB Smart</strong> to help you manage your loan effectively.</p>
+        
+        <div style="background-color: #f1f3f5; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #ced4da;">
+            <p style="margin: 0 0 10px 0; color: #495057; font-weight: bold; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px;">Current Status</p>
+            <div style="font-size: 24px; font-weight: bold; color: {% if threshold == 100 %}#dc3545{% else %}#856404{% endif %}; mb-2">
+                {{ percent|floatformat:1 }}% Used
+            </div>
+            <p style="margin: 10px 0 0 0; color: #333;">
+                {% if threshold == 100 %}
+                <strong>CRITICAL:</strong> You have fully utilized your planned budget. Any further spending will lead to a deficit.
+                {% else %}
+                <strong>WARNING:</strong> You have crossed the 80% mark. We recommend reviewing your 'Optional' items and slowing down non-essential spending.
+                {% endif %}
+            </p>
+        </div>
+
+        <p>To view your full spending analysis and AI recommendations, please visit your dashboard:</p>
+        
+        <div style="text-align: center; margin: 35px 0;">
+            <a href="{{ site_url }}{% url 'dashboard:index' %}" style="background-color: #0d6efd; color: white; padding: 14px 30px; text-decoration: none; border-radius: 30px; font-weight: bold; display: inline-block; box-shadow: 0 4px 6px rgba(13,110,253,0.2);">View Dashboard</a>
+        </div>
+        
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 25px 0;">
+        
+        <p style="color: #6c757d; font-size: 13px; text-align: center; line-height: 1.5;">
+            You are receiving this because you enabled Overspending Alerts in your account settings. 
+            <br>HELB Smart Management System &copy; 2026
+        </p>
+    </div>
+</body>
+</html>

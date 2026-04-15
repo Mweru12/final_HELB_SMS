@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Verify Login or Registration</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+    <div style="background-color: white; max-width: 600px; margin: 0 auto; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
+        <h2 style="color: #333; text-align: center;">Account Security Verification</h2>
+        <p>Hi {{ user.first_name|default:user.email }},</p>
+        <p>We noticed a login or registration attempt to your HELB Smart account.</p>
+        <p><strong>Are you the one who has logged into the HELB System?</strong></p>
+        <div style="text-align: center; margin: 35px 0;">
+            <!-- Yes Button -->
+            <div style="display: inline-block; margin: 10px;">
+                <a href="{{ site_url }}{% url 'accounts:verify_login' uidb64 token 'yes' identifier %}" style="background-color: #28a745; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px;">Yes, it's me</a>
+            </div>
+            <!-- No Button -->
+            <div style="display: inline-block; margin: 10px;">
+                <a href="{{ site_url }}{% url 'accounts:verify_login' uidb64 token 'no' identifier %}" style="background-color: #dc3545; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px;">No, it's not me</a>
+            </div>
+        </div>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+        <p style="color: #666; font-size: 12px;">If you click "No", this attempt will be blocked. If you did not initiate this request, we recommend you reset your password. This link will expire shortly.</p>
+    </div>
+</body>
+</html>

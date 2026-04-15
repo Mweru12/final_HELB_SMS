@@ -1,0 +1,9 @@
+*.pyc
+__pycache__/
+db.sqlite3
+.env
+helb-sms/
+.vscode/
+venv/
+media/
+*.log

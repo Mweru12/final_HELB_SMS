@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex align-items-start justify-content-between mb-4">
+  <div>
+    <h2 class="h3 fw-bold mb-1"><i class="bi bi-stars text-warning me-2"></i>Financial Recommendations</h2>
+    <p class="text-muted small mb-0">AI analysis runs automatically when you add or edit a budget item.</p>
+  </div>
+  <a href="{% url 'budget_items:analyze' %}" id="refreshBtn" class="btn btn-sm btn-outline-primary border-2 fw-bold ms-3" title="Re-analyse all budget items">
+    <i class="bi bi-arrow-repeat me-1"></i><span id="refreshText">Refresh</span>
+  </a>
+</div>
+
+<script>
+document.getElementById('refreshBtn').addEventListener('click', function(e) {
+  const btn = this;
+  const icon = btn.querySelector('i');
+  const text = document.getElementById('refreshText');
+  
+  // Show the global Glassmorphism spinner
+  if (typeof showLoading === 'function') showLoading();
+  
+  btn.classList.add('disabled');
+  btn.style.pointerEvents = 'none';
+  icon.classList.remove('bi-arrow-repeat');
+  icon.classList.add('spinner-border', 'spinner-border-sm');
+  text.textContent = ' Analyzing...';
+});
+</script>
+
+<div class="row g-4 mb-4 d-flex align-items-stretch">
+  <!-- AI Suggestions Cards -->
+  <div class="col-lg-5 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header py-3 border-0 text-white" style="background-color: var(--primary-accent);">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-lightbulb me-2"></i>General Advice &amp; Recommendations</h6>
+      </div>
+      <div class="card-body p-3">
+        {% for suggestion in suggestions %}
+        {% with key=suggestion.category|add:":"|add:suggestion.message|slice:":30" %}
+        <div class="d-flex align-items-start p-3 mb-3 rounded-3 border-start border-4
+          {% if suggestion.type == 'danger' %}border-danger" style="background-color: #fef2f2; color: #000000;
+          {% elif suggestion.type == 'warning' %}border-warning" style="background-color: #fffbeb; color: #000000;
+          {% elif suggestion.type == 'success' %}border-success" style="background-color: #f0fdf4; color: #000000;
+          {% else %}border-primary" style="background-color: #f0f9ff; color: #000000;{% endif %}">
+          <i class="bi {{ suggestion.icon }} me-3 mt-1 fs-5"
+            style="color: {% if suggestion.type == 'danger' or suggestion.type == 'warning' %}#dc3545{% elif suggestion.type == 'success' %}#198754{% else %}#0d6efd{% endif %};"></i>
+          <div class="flex-grow-1">
+            <p class="mb-2">{{ suggestion.message|safe }}</p>
+            <div class="d-flex gap-2 flex-wrap">
+              <a href="{% url suggestion.action_url %}" class="btn btn-sm btn-primary px-3 fw-bold" onclick="showLoading()">
+                <i class="bi bi-lightning-fill me-1"></i>{{ suggestion.action_label }}
+              </a>
+              <form method="post" action="{% url 'dashboard:recommendations' %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="ignore">
+                <input type="hidden" name="suggestion_key" value="{{ key }}">
+                <button type="submit" class="btn btn-sm btn-outline-secondary px-3">
+                  <i class="bi bi-x-circle me-1"></i>Ignore
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endwith %}
+        {% empty %}
+        <div class="text-center py-4 text-muted">
+          <i class="bi bi-check2-all display-5 text-success mb-3 d-block"></i>
+          <p class="fw-bold">All caught up! No new recommendations.</p>
+          <p class="small">Add more budget items to get personalized AI advice.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Priority Analysis Column -->
+  <div class="col-lg-7 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header py-3 bg-primary border-0 text-white d-flex justify-content-between align-items-center" style="background-color: var(--primary-accent) !important;">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-robot me-2"></i>AI Prioritization Analysis</h6>
+        <span class="badge bg-white text-primary rounded-pill small fw-bold">HELB Insights</span>
+      </div>
+      <div class="card-body">
+        {% if prioritized_expenses %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+              <tr style="border-bottom: 2px solid var(--primary-accent);">
+                <th class="border-0 pb-3 text-muted">Budget Item</th>
+                <th class="border-0 pb-3 text-muted">Amount</th>
+                <th class="border-0 pb-3 text-muted">Category</th>
+                <th class="border-0 pb-3 text-muted">Priority</th>
+                <th class="border-0 pb-3 text-muted">AI Justification</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in prioritized_expenses %}
+              <tr>
+                <td class="fw-bold">{{ item.category_name }}</td>
+                <td class="fw-bold text-nowrap">KES {{ item.amount|floatformat:2 }}</td>
+                <td><span class="badge bg-secondary rounded-pill">{{ item.category_name }}</span></td>
+                <td>
+                  {% if item.priority == 'Essential' %}
+                  <span class="badge bg-danger rounded-pill priority-badge">Essential</span>
+                  {% elif item.priority == 'Important' %}
+                  <span class="badge bg-warning text-dark rounded-pill priority-badge">Important</span>
+                  {% else %}
+                  <span class="badge bg-info text-dark rounded-pill priority-badge">Optional</span>
+                  {% endif %}
+                </td>
+                <td class="small" style="line-height: 1.4; opacity: 0.9;">{{ item.justification }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-robot display-4 mb-3 d-block"></i>
+          <p class="mb-2">No prioritised budget items yet.</p>
+          <p class="small">Priority analysis runs automatically when you <a href="{% url 'budget_items:list' %}">add your first budget item</a>.<br>If you have existing items, use <strong>Refresh Analysis</strong> above.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

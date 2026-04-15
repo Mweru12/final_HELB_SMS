@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Blocked</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .block-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            background-color: #f8d7da;
+            color: #dc3545;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: 1.5rem;
+            font-size: 2.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="block-card">
+        <div class="icon-circle">
+            <i class="bi bi-shield-x"></i>
+        </div>
+        <h2 class="fw-bold text-dark mb-3">Access Blocked</h2>
+        <p class="text-muted mb-0">We have blocked this login attempt as requested.</p>
+        <p class="text-danger fw-bold mt-2">Security protocol engaged.</p>
+        <div class="mt-4 pt-3 border-top">
+            <small class="text-secondary">You can now close this tab.</small>
+        </div>
+    </div>
+    <script>
+        // Try to close tab after a few seconds
+        setTimeout(() => {
+            window.close();
+        }, 3000);
+    </script>
+</body>
+</html>

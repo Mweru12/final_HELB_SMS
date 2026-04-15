@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white text-center py-4">
+                <h3 class="mb-0 fw-bold">HELB System</h3>
+                <p class="small mb-0 opacity-75">Secure Sign In</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            Invalid email or password.
+                        </div>
+                    {% endif %}
+                    <!-- Username/Email -->
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label fw-bold">Email</label>
+                        <input type="text" name="username" class="form-control" id="id_username" placeholder="Enter your email" required autofocus autocomplete="off">
+                    </div>
+                    <!-- Password -->
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label fw-bold">Password</label>
+                        <input type="password" name="password" class="form-control" id="id_password" placeholder="Enter your password" required autocomplete="current-password">
+                    </div>
+                    <div class="mb-3 text-end">
+                        <a href="{% url 'password_reset' %}" class="text-primary small text-decoration-none">Forgot Password?</a>
+                    </div>
+                    
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm">Login</button>
+                    </div>
+                </form>
+                <div class="text-center mt-3">
+                    <p class="text-muted">Don't have an account? <a href="{% url 'accounts:register' %}" class="text-primary fw-bold text-decoration-none">Register</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

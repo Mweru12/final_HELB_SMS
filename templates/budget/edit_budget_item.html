@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Edit Budget Item</h2>
+<form method="post" class="mt-3">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+  <div class="alert alert-danger shadow-sm">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i><strong>Budget Limit Alert:</strong>
+    <ul class="mb-0 mt-1">
+      {% for error in form.non_field_errors %}
+        <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- Category Input -->
+  <div class="mb-3">
+    <label class="form-label fw-bold">Category</label>
+    {{ form.category }}
+  </div>
+
+  <!-- Other fields -->
+  <div class="mb-3">
+    {{ form.description.label_tag }}
+    {{ form.description }}
+  </div>
+  <div class="mb-3">
+    {{ form.amount.label_tag }}
+    {{ form.amount }}
+  </div>
+  <div class="mb-3">
+    <label class="form-label fw-bold">Date</label>
+    <div class="input-group">
+      <span class="input-group-text bg-white"><i class="bi bi-calendar3"></i></span>
+      <input type="date" name="date" class="form-control" id="id_date" value="{{ form.date.value|date:'Y-m-d'|default:'' }}" required>
+    </div>
+    {% if form.date.errors %}
+      <div class="text-danger small">{{ form.date.errors }}</div>
+    {% endif %}
+  </div>
+
+  <button type="submit" class="btn btn-success">Update</button>
+  <a href="{% url 'budget_items:list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
